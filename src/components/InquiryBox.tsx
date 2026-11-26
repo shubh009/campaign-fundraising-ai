@@ -67,9 +67,9 @@ export default function InquiryBox({ onSubmitQuery, isLoading, initialQuery = ''
   };
 
   return (
-    <section id="inquiry-section" className="py-16 sm:py-24 px-4 sm:px-6 max-w-4xl mx-auto">
+    <section id="inquiry-section" className="py-12 sm:py-20 md:py-24 px-4 sm:px-6 max-w-4xl mx-auto">
       {/* Centered Editorial Heading */}
-      <h1 className="font-serif text-4xl sm:text-5xl font-normal tracking-tight text-[#1A103D] text-center mb-8">
+      <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal tracking-tight text-[#1A103D] text-center mb-6 sm:mb-8">
         What is your campaign goal?
       </h1>
 
@@ -107,7 +107,7 @@ export default function InquiryBox({ onSubmitQuery, isLoading, initialQuery = ''
           <button
             type="submit"
             disabled={isLoading || !query.trim()}
-            className="inline-flex items-center justify-center gap-2 px-10 py-3 rounded-full text-xs font-serif tracking-widest uppercase text-white bg-gradient-to-b from-[#6D28D9] to-[#4C1D95] hover:from-[#7C3AED] hover:to-[#5B21B6] disabled:opacity-45 disabled:cursor-not-allowed shadow-lg shadow-[#4C1D95]/25 transition-all hover:scale-[1.02] active:scale-[0.98]"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-10 py-3 rounded-full text-xs font-serif tracking-widest uppercase text-white bg-gradient-to-b from-[#6D28D9] to-[#4C1D95] hover:from-[#7C3AED] hover:to-[#5B21B6] disabled:opacity-45 disabled:cursor-not-allowed shadow-lg shadow-[#4C1D95]/25 transition-all hover:scale-[1.02] active:scale-[0.98]"
           >
             {isLoading ? (
               <>
@@ -121,8 +121,8 @@ export default function InquiryBox({ onSubmitQuery, isLoading, initialQuery = ''
         </div>
       </form>
 
-      {/* Subtle Example Prompts (Single Line, Above Tagline) */}
-      <div id="examples" className="mt-8 flex flex-wrap sm:flex-nowrap items-center justify-center gap-2.5">
+      {/* Subtle Example Prompts (Single Line on md+, wraps cleanly on mobile) */}
+      <div id="examples" className="mt-8 flex flex-wrap md:flex-nowrap items-center justify-center gap-2.5">
         {EXAMPLE_PROMPTS.map((item, idx) => (
           <button
             key={idx}

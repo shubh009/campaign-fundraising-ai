@@ -125,7 +125,7 @@ export default function Home() {
               return (
                 <div key={turn.id} ref={isLatest ? latestResultRef : undefined} className="space-y-4">
                   <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="inline-flex items-start gap-2.5 px-4 py-3 rounded-xl bg-[#0F1F38] text-white text-sm font-medium shadow-sm">
+                    <div className="inline-flex max-w-full items-start gap-2.5 px-4 py-3 rounded-xl bg-[#0F1F38] text-white text-sm font-medium shadow-sm break-words">
                       <MessageSquare className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
                       <span>{turn.query}</span>
                     </div>
