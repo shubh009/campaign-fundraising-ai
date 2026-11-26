@@ -9,16 +9,20 @@ import HowItWorks from '@/components/HowItWorks';
 import LegalDisclaimer from '@/components/LegalDisclaimer';
 import Footer from '@/components/Footer';
 import { StrategyPlan, GenerateStrategyResponse } from '@/types/campaign';
-import { AlertCircle } from 'lucide-react';
-import { supabasePublic } from '@/lib/supabase';
+import { AlertCircle, MessageSquare, RotateCcw } from 'lucide-react';
+
+interface ChatTurn {
+  id: string;
+  query: string;
+  plan: StrategyPlan;
+}
 
 export default function Home() {
-  const [plan, setPlan] = useState<StrategyPlan | null>(null);
+  const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
   const [sessionId, setSessionId] = useState<string>('');
-  const [user, setUser] = useState<any>(null);
-  const resultRef = useRef<HTMLDivElement>(null);
+  const latestResultRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     // Generate or retrieve persistent session ID for guest tracking
@@ -28,13 +32,6 @@ export default function Home() {
       localStorage.setItem('cf_session_id', storedSession);
     }
     setSessionId(storedSession);
-
-    // Check user auth
-    if (supabasePublic) {
-      supabasePublic.auth.getSession().then(({ data: { session } }) => {
-        setUser(session?.user ?? null);
-      });
-    }
   }, []);
 
   const handleGenerateStrategy = async (query: string, category: string) => {
@@ -49,7 +46,6 @@ export default function Home() {
           query,
           category,
           sessionId,
-          userId: user?.id ?? null,
         }),
       });
 
@@ -62,11 +58,17 @@ export default function Home() {
         throw new Error(data.error || 'Failed to generate campaign strategy. Please try again.');
       }
 
-      setPlan(data.data);
+      const newTurn: ChatTurn = {
+        id: data.data.id || crypto.randomUUID(),
+        query,
+        plan: data.data,
+      };
 
-      // Smooth scroll to results
+      setTurns((prev) => [...prev, newTurn]);
+
+      // Smooth scroll to latest result
       setTimeout(() => {
-        resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        latestResultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 100);
     } catch (err: any) {
       setApiError(err?.message || 'A network error occurred. Please try again.');
@@ -79,9 +81,14 @@ export default function Home() {
     handleGenerateStrategy(question, 'general');
   };
 
+  const handleClearChat = () => {
+    setTurns([]);
+    setApiError(null);
+  };
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-slate-900 selection:bg-amber-400 selection:text-slate-900">
-      <Header />
+    <div className="min-h-screen flex flex-col bg-white text-slate-900 selection:bg-purple-200 selection:text-[#1A103D]">
+      {/* <Header /> */}
 
       <main className="flex-1">
         <InquiryBox onSubmitQuery={handleGenerateStrategy} isLoading={isLoading} />
@@ -96,17 +103,46 @@ export default function Home() {
           </div>
         )}
 
-        {/* Result Area */}
-        <div ref={resultRef}>
-          {plan && <StrategyResult plan={plan} onSelectFollowUp={handleSelectFollowUp} />}
-        </div>
+        {/* Chat / Strategy Results Stream */}
+        {turns.length > 0 && (
+          <div className="space-y-8">
+            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Strategy Conversation ({turns.length})
+              </span>
+              <button
+                type="button"
+                onClick={handleClearChat}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-[#0F1F38] bg-white border border-slate-200 hover:border-slate-300 transition-colors"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                New Conversation
+              </button>
+            </div>
 
-        <HowItWorks />
+            {turns.map((turn, idx) => {
+              const isLatest = idx === turns.length - 1;
+              return (
+                <div key={turn.id} ref={isLatest ? latestResultRef : undefined} className="space-y-4">
+                  <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="inline-flex items-start gap-2.5 px-4 py-3 rounded-xl bg-[#0F1F38] text-white text-sm font-medium shadow-sm">
+                      <MessageSquare className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
+                      <span>{turn.query}</span>
+                    </div>
+                  </div>
+                  <StrategyResult plan={turn.plan} onSelectFollowUp={handleSelectFollowUp} />
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* <HowItWorks />
         <TrustPillars />
-        <LegalDisclaimer />
+        <LegalDisclaimer /> */}
       </main>
 
-      <Footer />
+      {/* <Footer /> */}
     </div>
   );
 }

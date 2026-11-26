@@ -42,11 +42,13 @@ Schema:
   "disclaimer": "This plan is for operational strategy and planning purposes only. Verify jurisdiction-specific campaign finance contribution limits and reporting requirements with your election commission or legal counsel."
 }`;
 
-// Prioritize active, fast, non-congested models (2s response time)
+// Verified fast models from Google Generative AI ListModels
 const CANDIDATE_MODELS = [
-  'gemini-3.1-flash-lite-preview',
-  'gemini-3-flash-preview',
+  'gemini-2.5-flash-lite',
+  'gemini-2.5-flash',
+  'gemini-flash-lite-latest',
   'gemini-3.5-flash-lite',
+  'gemini-3.5-flash',
   'gemini-flash-latest',
 ];
 
@@ -65,8 +67,9 @@ export async function generateCampaignStrategy(query: string, category: string =
         model: modelName,
         systemInstruction: SYSTEM_INSTRUCTION,
         generationConfig: {
-          temperature: 0.3,
+          temperature: 0.2,
           topP: 0.8,
+          maxOutputTokens: 900,
           responseMimeType: 'application/json',
         },
       });

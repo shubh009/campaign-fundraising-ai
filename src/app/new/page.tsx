@@ -194,6 +194,12 @@ const SCENARIOS: Scenario[] = [
 ];
 
 export default function RedesignedLandingPage() {
+  // /new route disabled — redirect to main hero page without deleting code
+  React.useEffect(() => {
+    window.location.replace('/');
+  }, []);
+  return null;
+
   const [activeScenarioId, setActiveScenarioId] = useState<string>('grassroots-blitz');
   const [copied, setCopied] = useState(false);
 

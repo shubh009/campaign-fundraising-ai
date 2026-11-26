@@ -1,5 +1,4 @@
 import React from 'react';
-import Link from 'next/link';
 import { Star } from 'lucide-react';
 
 export default function Footer() {
@@ -18,8 +17,8 @@ export default function Footer() {
         <div className="flex items-center space-x-6">
           <a href="/#how-it-works" className="hover:text-[#0F1F38] transition-colors">How It Works</a>
           <a href="/#features" className="hover:text-[#0F1F38] transition-colors">Features</a>
+          <a href="/#examples" className="hover:text-[#0F1F38] transition-colors">Example Prompts</a>
           <a href="/#safeguards" className="hover:text-[#0F1F38] transition-colors">Safeguards</a>
-          <Link href="/chat" className="text-amber-600 hover:text-amber-700 font-bold">Chat Workspace</Link>
         </div>
       </div>
       <div className="max-w-7xl mx-auto mt-6 pt-6 border-t border-slate-100 text-center text-[11px] text-slate-400">

@@ -67,32 +67,24 @@ export async function POST(req: NextRequest) {
     // 3. Call Gemini Engine
     const strategy = await generateCampaignStrategy(sanitizedQuery, category);
 
-    // 4. Log to Supabase Database (if configured)
-    let logId = crypto.randomUUID();
+    // 4. Log to Supabase Database asynchronously (non-blocking for fast response)
+    const logId = crypto.randomUUID();
     if (supabaseAdmin) {
-      try {
-        const { data, error } = await supabaseAdmin
-          .from('campaign_queries')
-          .insert([
-            {
-              session_id: sessionId,
-              query_text: sanitizedQuery,
-              category: category,
-              strategy_summary: strategy.summary,
-              strategy_data: strategy,
-            },
-          ])
-          .select('id')
-          .single();
-
-        if (data?.id) {
-          logId = data.id;
-        } else if (error) {
-          console.warn('Supabase logging warning:', error.message);
-        }
-      } catch (dbError) {
-        console.warn('Supabase DB unreachable, continuing with generated response:', dbError);
-      }
+      supabaseAdmin
+        .from('campaign_queries')
+        .insert([
+          {
+            id: logId,
+            session_id: sessionId,
+            query_text: sanitizedQuery,
+            category: category,
+            strategy_summary: strategy.summary,
+            strategy_data: strategy,
+          },
+        ])
+        .then(({ error }) => {
+          if (error) console.warn('Supabase logging warning:', error.message);
+        });
     }
 
     strategy.id = logId;

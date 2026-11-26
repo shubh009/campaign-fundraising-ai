@@ -1,38 +1,11 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { Star, Menu, X, ArrowRight, MessageSquare, LogOut, User } from 'lucide-react';
-import { supabasePublic } from '@/lib/supabase';
+import { Star, Menu, X, ArrowRight } from 'lucide-react';
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [user, setUser] = useState<any>(null);
-
-  useEffect(() => {
-    if (!supabasePublic) return;
-
-    // Check active session
-    supabasePublic.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null);
-    });
-
-    const {
-      data: { subscription },
-    } = supabasePublic.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
-    });
-
-    return () => subscription.unsubscribe();
-  }, []);
-
-  const handleSignOut = async () => {
-    if (supabasePublic) {
-      await supabasePublic.auth.signOut();
-      setUser(null);
-      window.location.href = '/';
-    }
-  };
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-slate-200/90 bg-white/95 backdrop-blur-md shadow-xs">
@@ -69,41 +42,14 @@ export default function Header() {
             </a>
           </nav>
 
-          {/* Call to Action & Auth Buttons */}
-          <div className="hidden md:flex items-center space-x-4">
-            {user ? (
-              <div className="flex items-center space-x-3">
-                <Link
-                  href="/chat"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-white bg-[#0F1F38] hover:bg-[#1A3158] shadow-sm transition-all"
-                >
-                  <MessageSquare className="w-4 h-4 text-amber-400" />
-                  Chat Workspace
-                </Link>
-                <button
-                  onClick={handleSignOut}
-                  className="p-2 rounded-lg text-slate-500 hover:text-red-600 hover:bg-slate-100 transition-colors"
-                  title="Sign Out"
-                >
-                  <LogOut className="w-4 h-4" />
-                </button>
-              </div>
-            ) : (
-              <div className="flex items-center space-x-3">
-                <Link
-                  href="/login"
-                  className="text-sm font-bold text-slate-700 hover:text-[#0F1F38] px-3 py-2 transition-colors"
-                >
-                  Sign In
-                </Link>
-                <Link
-                  href="/login?tab=signup"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold text-white bg-[#0F1F38] hover:bg-[#1A3158] shadow-md shadow-blue-950/10 transition-all hover:scale-[1.02] active:scale-[0.98]"
-                >
-                  Get Started <ArrowRight className="w-4 h-4 text-amber-400" />
-                </Link>
-              </div>
-            )}
+          {/* Call to Action */}
+          <div className="hidden md:flex items-center">
+            <a
+              href="/#inquiry-section"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold text-white bg-[#0F1F38] hover:bg-[#1A3158] shadow-md shadow-blue-950/10 transition-all hover:scale-[1.02] active:scale-[0.98]"
+            >
+              Get Started <ArrowRight className="w-4 h-4 text-amber-400" />
+            </a>
           </div>
 
           {/* Mobile Menu Button */}
@@ -152,40 +98,13 @@ export default function Header() {
           </a>
 
           <div className="pt-2 border-t border-slate-100">
-            {user ? (
-              <div className="space-y-2">
-                <Link
-                  href="/chat"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block text-center w-full px-5 py-2.5 rounded-lg text-sm font-bold text-white bg-[#0F1F38]"
-                >
-                  Open Chat Workspace
-                </Link>
-                <button
-                  onClick={handleSignOut}
-                  className="block text-center w-full px-5 py-2 rounded-lg text-sm font-semibold text-red-600 hover:bg-red-50"
-                >
-                  Sign Out
-                </button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 gap-2">
-                <Link
-                  href="/login"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="text-center py-2.5 rounded-lg text-sm font-bold text-slate-700 bg-slate-100 hover:bg-slate-200"
-                >
-                  Sign In
-                </Link>
-                <Link
-                  href="/login?tab=signup"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="text-center py-2.5 rounded-lg text-sm font-bold text-white bg-[#0F1F38]"
-                >
-                  Sign Up
-                </Link>
-              </div>
-            )}
+            <a
+              href="/#inquiry-section"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center justify-center gap-2 w-full px-5 py-2.5 rounded-lg text-sm font-bold text-white bg-[#0F1F38]"
+            >
+              Get Started <ArrowRight className="w-4 h-4 text-amber-400" />
+            </a>
           </div>
         </div>
       )}
