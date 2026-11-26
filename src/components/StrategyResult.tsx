@@ -74,6 +74,37 @@ ${plan.disclaimer}
     }
   };
 
+  if (plan.responseType === 'clarification' || plan.responseType === 'out_of_scope') {
+    return (
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-10 animate-fade-in">
+        <div className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-sm space-y-5">
+          <p className="text-base sm:text-lg text-slate-800 leading-relaxed">
+            {plan.message}
+          </p>
+
+          {plan.followUpQuestions?.length > 0 && (
+            <div className="pt-3 border-t border-slate-100 space-y-2.5">
+              <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                Try asking:
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {plan.followUpQuestions.map((q, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => onSelectFollowUp(q)}
+                    className="px-3.5 py-2 rounded-full bg-slate-50 hover:bg-purple-50 border border-slate-200 hover:border-purple-200 text-xs font-medium text-slate-700 hover:text-[#4C1D95] text-left transition-colors"
+                  >
+                    {q}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 animate-fade-in">
       <div className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-xl shadow-slate-200/50 space-y-8">

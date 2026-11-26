@@ -13,8 +13,12 @@ export interface EstimatedEffort {
   difficulty: 'Low' | 'Medium' | 'High';
 }
 
+export type ResponseType = 'strategy' | 'clarification' | 'out_of_scope';
+
 export interface StrategyPlan {
   id?: string;
+  responseType?: ResponseType;
+  message?: string;
   summary: string;
   actionSteps: ActionStep[];
   estimatedEffort: EstimatedEffort;

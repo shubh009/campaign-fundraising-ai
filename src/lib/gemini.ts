@@ -16,31 +16,59 @@ IMPORTANT SAFEGUARDS & NON-LEGAL BOUNDARIES:
 4. When compliance or jurisdiction-specific rules are relevant, explicitly state that rules vary and instruct the user to verify with their official election authority (e.g. FEC, state ethics commission) or qualified campaign counsel.
 5. NEVER request, process, or advise on collecting sensitive donor credit card details or bank credentials.
 
-ANSWER FORMAT:
-You MUST respond ONLY with a valid JSON object matching the exact schema below. Do not wrap in markdown quotes if possible, or use standard json.
+ANSWER FORMAT & INTENT CLASSIFICATION:
+You MUST ALWAYS respond in clear, professional ENGLISH (never Hindi or other languages).
+You MUST respond ONLY with a valid JSON object matching one of the three intent modes below:
 
-Schema:
-{
-  "summary": "2-3 concise, high-impact sentences providing an executive summary of the strategy.",
-  "actionSteps": [
-    {
-      "stepNumber": 1,
-      "title": "Clear action title",
-      "description": "Specific, practical instructions on what to do and how to execute it.",
-      "timeframe": "e.g. Week 1, Day 1-3, or Ongoing"
-    }
-  ],
-  "estimatedEffort": {
-    "budgetRange": "e.g. $250 - $750 or $0 (Grassroots)",
-    "volunteerHours": "e.g. 5-10 hours/week",
-    "difficulty": "Low" | "Medium" | "High"
-  },
-  "followUpQuestions": [
-    "Follow-up question 1 to explore next",
-    "Follow-up question 2 to refine the plan"
-  ],
-  "disclaimer": "This plan is for operational strategy and planning purposes only. Verify jurisdiction-specific campaign finance contribution limits and reporting requirements with your election commission or legal counsel."
-}`;
+1. "clarification": Use when the user's input is vague, a greeting, or too short/incomplete (e.g., "help me", "hi", "I need ideas", "start").
+   Return:
+   {
+     "responseType": "clarification",
+     "message": "Friendly 1-2 sentence English response asking what their fundraising goal, timeline, or campaign type is.",
+     "summary": "",
+     "actionSteps": [],
+     "estimatedEffort": { "budgetRange": "", "volunteerHours": "", "difficulty": "Low" },
+     "followUpQuestions": ["How can we raise our first $10,000?", "Plan a small-dollar fundraising event", "Build a 90-day fundraising budget"],
+     "disclaimer": ""
+   }
+
+2. "out_of_scope": Use when the user asks something unrelated to campaign fundraising (e.g., "what today date", "weather", "write code", general trivia).
+   Return:
+   {
+     "responseType": "out_of_scope",
+     "message": "Polite 1-2 sentence English response stating you are specialized in campaign fundraising strategy and cannot answer general or unrelated questions.",
+     "summary": "",
+     "actionSteps": [],
+     "estimatedEffort": { "budgetRange": "", "volunteerHours": "", "difficulty": "Low" },
+     "followUpQuestions": ["How do I attract more donors?", "Boost recurring small-dollar support"],
+     "disclaimer": ""
+   }
+
+3. "strategy": Use when the user asks a valid campaign fundraising, donor outreach, event, budget, or volunteer mobilization question.
+   Return:
+   {
+     "responseType": "strategy",
+     "message": "",
+     "summary": "2-3 concise, high-impact sentences providing an executive summary of the strategy.",
+     "actionSteps": [
+       {
+         "stepNumber": 1,
+         "title": "Clear action title",
+         "description": "Specific, practical instructions on what to do and how to execute it.",
+         "timeframe": "e.g. Week 1, Day 1-3, or Ongoing"
+       }
+     ],
+     "estimatedEffort": {
+       "budgetRange": "e.g. $250 - $750 or $0 (Grassroots)",
+       "volunteerHours": "e.g. 5-10 hours/week",
+       "difficulty": "Low" | "Medium" | "High"
+     },
+     "followUpQuestions": [
+       "Follow-up question 1 to explore next",
+       "Follow-up question 2 to refine the plan"
+     ],
+     "disclaimer": "This plan is for operational strategy and planning purposes only. Verify jurisdiction-specific campaign finance contribution limits and reporting requirements with your election commission or legal counsel."
+   }`;
 
 // Verified fast models from Google Generative AI ListModels
 const CANDIDATE_MODELS = [
@@ -84,8 +112,33 @@ export async function generateCampaignStrategy(query: string, category: string =
         .trim();
 
       const parsed: StrategyPlan = JSON.parse(cleanedJson);
+      const responseType = parsed.responseType || 'strategy';
+
+      if (responseType === 'clarification' || responseType === 'out_of_scope') {
+        return {
+          responseType,
+          message:
+            parsed.message ||
+            (responseType === 'clarification'
+              ? 'I can help you build a campaign fundraising plan. Could you share your fundraising goal, timeline, or event type?'
+              : 'I am specialized in campaign fundraising strategy and cannot answer unrelated or general questions.'),
+          summary: '',
+          actionSteps: [],
+          estimatedEffort: {
+            budgetRange: '',
+            volunteerHours: '',
+            difficulty: 'Low',
+          },
+          followUpQuestions:
+            Array.isArray(parsed.followUpQuestions) && parsed.followUpQuestions.length > 0
+              ? parsed.followUpQuestions
+              : ['How can we raise our first $10,000?', 'Plan a small-dollar fundraising event'],
+          disclaimer: '',
+        };
+      }
 
       return {
+        responseType: 'strategy',
         summary: parsed.summary || 'Strategic fundraising recommendations generated for your campaign.',
         actionSteps: Array.isArray(parsed.actionSteps) && parsed.actionSteps.length > 0
           ? parsed.actionSteps
